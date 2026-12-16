@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sign in to Qrora</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%232f4bff%27/%3E%3Cpath d=%27M7 7h8v8H7zM17 7h8v8h-8zM7 17h8v8H7z%27 fill=%27none%27 stroke=%27%23fff%27 stroke-width=%272.4%27/%3E%3Crect x=%2718%27 y=%2718%27 width=%277%27 height=%277%27 rx=%271.5%27 fill=%27%23fff%27/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/src/css/main.css">
+</head>
+<body class="auth-page">
+<div class="panel auth-card">
+  <a class="brand" href="/">Qr<span>ora</span></a>
+  <div class="seg" role="group" aria-label="Sign in or create account">
+    <button type="button" data-mode="signin" aria-pressed="true">Sign in</button>
+    <button type="button" data-mode="signup" aria-pressed="false">Create account</button>
+  </div>
+  <form id="auth" novalidate>
+    <div id="name-wrap" hidden><label class="label" for="name">Name</label><input id="name" autocomplete="name"></div>
+    <div><label class="label" for="email">Email</label><input id="email" type="email" autocomplete="email" required></div>
+    <div><label class="label" for="password">Password</label><input id="password" type="password" minlength="8" autocomplete="current-password" required><p class="hint" id="hint"></p></div>
+    <p class="auth-err" id="err" role="alert" hidden></p>
+    <button class="btn primary" id="submit" type="submit">Sign in</button>
+  </form>
+</div>
+<script type="module" src="/src/js/login.js"></script>
+</body>
+</html>

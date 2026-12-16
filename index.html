@@ -3,110 +3,47 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Qrora</title>
-<meta name="description" content="Qrora is a free online QR code generator. Paste a link, style it, and get a scannable QR code.">
+<title>Qrora: QR codes you can track</title>
+<meta name="description" content="Create short links and QR codes, then see how many people scanned them, from where and on what device.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="css/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%232f4bff%27/%3E%3Cpath d=%27M7 7h8v8H7zM17 7h8v8h-8zM7 17h8v8H7z%27 fill=%27none%27 stroke=%27%23fff%27 stroke-width=%272.4%27/%3E%3Crect x=%2718%27 y=%2718%27 width=%277%27 height=%277%27 rx=%271.5%27 fill=%27%23fff%27/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/src/css/main.css">
 </head>
 <body>
-<div class="wrap">
-  <header>
+<header class="top"><div class="wrap">
+  <a class="brand" href="/">Qr<span>ora</span></a>
+  <nav><a href="login.html">Sign in</a><a class="btn primary small" href="login.html#signup">Get started</a></nav>
+</div></header>
+
+<main class="wrap">
+  <section class="hero">
     <div>
-      <h1>Qr<span>ora</span></h1>
-      <p class="sub">Paste any link, style it, and get a scannable QR code. Everything runs in your browser.</p>
+      <h1>QR codes that tell you <span>who scanned</span>.</h1>
+      <p class="lead">Turn any link into a short link and a QR code. See scans by day, country, device and source. Change where a printed QR code points without printing it again.</p>
+      <div class="cta">
+        <a class="btn primary" href="login.html#signup">Create a free account</a>
+        <a class="btn" href="login.html">Sign in</a>
+      </div>
     </div>
-  </header>
-
-  <div class="grid">
-    <section class="panel" aria-label="QR settings">
-      <div>
-        <label class="label" for="url">Your link</label>
-        <div class="urlrow">
-          <input id="url" type="text" inputmode="url" autocomplete="off" spellcheck="false" value="https://example.com/menu" placeholder="https://yourbrand.com">
-          <button class="btn small" id="paste" type="button" title="Clear the field">Clear</button>
-        </div>
-        <div class="hint" id="hint">Example link loaded. Replace it with yours.</div>
-        <div class="recent" id="recent" aria-label="Recent links"></div>
+    <div class="demo" aria-label="Example dashboard with sample data">
+      <div class="demo-top">
+        <img id="hero-qr" alt="Sample QR code" width="112" height="112">
+        <div><b>1,284</b><span class="muted small-text">scans in the last 7 days</span><br><span class="muted small-text">Sample data</span></div>
       </div>
-
-      <div>
-        <span class="label">Dot style</span>
-        <div class="seg" id="style" role="group" aria-label="Dot style">
-          <button type="button" data-v="square" aria-pressed="false">Square</button>
-          <button type="button" data-v="rounded" aria-pressed="true">Rounded</button>
-          <button type="button" data-v="dots" aria-pressed="false">Dots</button>
-        </div>
+      <div class="demo-bars" aria-hidden="true">
+        <i style="height:38%"></i><i style="height:52%"></i><i style="height:44%"></i><i style="height:71%"></i><i style="height:100%"></i><i style="height:83%"></i><i style="height:62%"></i>
       </div>
+    </div>
+  </section>
 
-      <div class="row2">
-        <div>
-          <label class="label" for="fg">Code color</label>
-          <div class="color"><input type="color" id="fg" value="#141a2b"><code id="fgv">#141A2B</code></div>
-        </div>
-        <div>
-          <label class="label" for="bg">Background</label>
-          <div class="color"><input type="color" id="bgc" value="#ffffff"><code id="bgv">#FFFFFF</code></div>
-        </div>
-      </div>
-
-      <div class="row2">
-        <div>
-          <div class="rangehead"><label class="label" for="size">Image size</label><output id="sizev">1024 px</output></div>
-          <input type="range" id="size" min="256" max="2048" step="64" value="1024">
-        </div>
-        <div>
-          <div class="rangehead"><label class="label" for="margin">Quiet zone</label><output id="marginv">3 modules</output></div>
-          <input type="range" id="margin" min="0" max="8" step="1" value="3">
-        </div>
-      </div>
-
-      <div>
-        <span class="label">Error correction</span>
-        <div class="seg" id="ecl" role="group" aria-label="Error correction">
-          <button type="button" data-v="L" aria-pressed="false">L · 7%</button>
-          <button type="button" data-v="M" aria-pressed="true">M · 15%</button>
-          <button type="button" data-v="Q" aria-pressed="false">Q · 25%</button>
-          <button type="button" data-v="H" aria-pressed="false">H · 30%</button>
-        </div>
-        <div class="hint">Higher levels survive scratches and logos, but make the code denser.</div>
-      </div>
-
-      <div>
-        <span class="label">Center logo (optional)</span>
-        <div class="logo">
-          <label class="btn small" for="logo">Upload image</label>
-          <input type="file" id="logo" accept="image/*" hidden>
-          <span id="logoName">No logo</span>
-          <button class="btn small" type="button" id="logoClear" hidden>Remove</button>
-        </div>
-      </div>
-    </section>
-
-    <section class="panel proof" aria-label="Preview">
-      <div class="stage">
-        <i class="crop tl"></i><i class="crop tr"></i><i class="crop bl"></i><i class="crop br"></i>
-        <img id="out" alt="QR code preview">
-      </div>
-      <div class="warn" id="warn" hidden></div>
-      <div class="meta">
-        <div><b id="mVer">–</b><span>Version</span></div>
-        <div><b id="mMod">–</b><span>Modules</span></div>
-        <div><b id="mPx">–</b><span>Pixels</span></div>
-      </div>
-      <div class="encoded" id="encoded"></div>
-      <div class="actions">
-        <button class="btn primary" type="button" id="copyPng">Copy image</button>
-        <button class="btn" type="button" id="copySvg">Copy SVG code</button>
-      </div>
-      <div class="toast" id="toast" role="status">To save: right-click the code (or long-press on phone) → Save image.</div>
-    </section>
-  </div>
-  <footer>Tip: always test-scan with your phone camera before printing.</footer>
-</div>
-
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
-<script src="js/app.js"></script>
+  <section class="features">
+    <div class="panel"><h3>Tracked short links</h3><p>Every link gets a short address of its own, so each poster, flyer or post can be measured separately.</p></div>
+    <div class="panel"><h3>Analytics you can read</h3><p>Scans per day, top countries, devices, browsers and where people came from. No raw IP addresses are stored.</p></div>
+    <div class="panel"><h3>Edit after printing</h3><p>Typo in the destination? Change it in the dashboard and the printed QR code keeps working.</p></div>
+  </section>
+</main>
+<footer class="site"><div class="wrap">Qrora</div></footer>
+<script type="module" src="/src/js/landing.js"></script>
 </body>
 </html>

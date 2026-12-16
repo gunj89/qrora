@@ -1,50 +1,73 @@
 # Qrora
 
-Short links and QR codes with scan analytics. Vite + vanilla JS on the front end, Appwrite for login and data, one Vercel serverless function for the tracked redirect.
+**QR codes that tell you who scanned.** Turn any link into a short link and a styled QR code, then see how many people scanned it, from where, and on what device. Change the destination later without reprinting the code.
+
+**Live demo:** [qrora.vercel.app](https://qrora.vercel.app/)  ·  **Code:** [github.com/gunj89/qrora](https://github.com/gunj89/qrora)
+
+
+---
+
+## Features
+
+**For everyone (no account)**
+- Paste a link and get a QR code that opens it directly.
+- Download it as a PNG. Nothing is saved and nothing is tracked.
+
+**For signed-in users**
+- **Tracked short links.** Every link gets its own 7-character short address, so each poster, flyer or post can be measured separately.
+- **Scan analytics.** Scans per day (7, 30 or 90 days), plus breakdowns by country, device, browser and referrer, and a table of recent scans.
+- **Edit after printing.** Change the destination in the dashboard and the printed QR code keeps working.
+- **On/off switch.** Turn a link off without deleting it.
+- **Custom QR design.** Square, rounded or dot styles, custom colours, an optional centre logo, a low-contrast warning, and PNG and SVG export.
+- **Privacy-minded tracking.** Raw IP addresses are never stored. A hash that changes every day stands in for the visitor, so nobody can be followed across days.
+
+## Tech stack
+
+| Area | Technology |
+| --- | --- |
+| Front end | Vite, vanilla JavaScript (ES modules), HTML, CSS |
+| Auth and data | Appwrite (email/password login, Databases with per-user permissions) |
+| Redirect and tracking | Vercel serverless function (`api/go.js`) |
+| QR rendering | `qrcode-generator` with a custom canvas and SVG renderer |
+| Hosting | Vercel |
+
+## How tracking works
+
+The QR code holds `https://your-domain/abc1234?q=1`, not the real destination.
+
+1. Someone scans the code and Vercel rewrites `/abc1234` to `api/go.js`.
+2. The function looks the code up in Appwrite (with a short in-memory cache for busy codes).
+3. It writes one row to `clicks`: country, device, OS, browser, referrer and the daily-rotating visitor hash. Known bots are skipped.
+4. It answers with a **302** redirect to the destination.
+
+`?q=1` marks a scan from the QR code. The plain short link counts as a link click.
+
+## Project structure
 
 ```
-index.html / login.html / app.html   landing, sign in, dashboard
+index.html / login.html / app.html   landing page, sign in, dashboard
+src/js/landing.js                    landing page and no-sign-in QR generator
+src/js/login.js                      sign in and sign up
 src/js/dashboard.js                  links list, new link, analytics
 src/js/designer.js, src/lib/qr.js    QR styling and drawing
+src/css/main.css                     all styling (white, black and dark red theme)
 api/go.js                            GET /abc1234 -> log the scan -> 302 to the destination
 vercel.json                          rewrites /:code (7 chars) to api/go.js
 scripts/setup-appwrite.mjs           creates the database and tables for you
 ```
 
-## How tracking works
-The QR code holds `https://your-domain/abc1234?q=1`, not the real destination. When it is scanned, `api/go.js` looks the code up in Appwrite, writes one row to `clicks` (country, device, browser, referrer, a daily-rotating visitor hash, no raw IP), and answers with a **302** redirect. `?q=1` marks a scan from the QR code; the plain short link counts as a link click. Editing the destination in the dashboard changes where already-printed codes go.
+## Technical highlights
 
-## Setup (about 15 minutes)
+- **Serverless redirect with analytics.** One Vercel function handles lookup, scan logging and the 302 redirect, with a short in-memory cache so busy QR codes don't hit the database on every scan.
+- **Privacy by design.** No raw IPs are stored. Visitors are identified by a salted hash that rotates daily, and known bots are filtered out of the counts.
+- **Per-user data security.** Appwrite permissions make sure each user can only read and manage their own links and scan data.
+- **Custom QR engine.** A hand-built canvas and SVG renderer adds dot styles, colours and a centre logo (with higher error correction) on top of a QR data library.
+- **No framework.** The whole front end is vanilla JavaScript with Vite, including the SVG analytics charts.
 
-### 1. Appwrite
-1. Create a project at cloud.appwrite.io. Copy the **Project ID**.
-2. Project > Overview > Platforms > **Add platform > Web**. Add `localhost` and your Vercel/production hostname. Without this, login fails with a CORS error.
-3. Auth > Settings: make sure Email/Password is on.
-4. Project > Overview > API keys, create two keys:
-   - **Setup key** (temporary), scopes: `databases.read/write`, `tables.read/write`, `columns.read/write`, `indexes.read/write`
-   - **Runtime key**, scopes: `rows.read`, `rows.write`
+## Roadmap
 
-### 2. Local
-```bash
-npm install
-cp .env.example .env.local     # fill in endpoint, project id, APPWRITE_SETUP_KEY
-npm run setup:appwrite         # creates database "qrora" with tables "links" and "clicks"
-npm run dev                    # front end on http://localhost:5173
-```
-Delete the setup key in Appwrite after the script finishes.
-
-`npm run dev` serves the pages but not `api/go.js`. To test the redirect locally, use `npx vercel dev` instead.
-
-### 3. Vercel
-1. Push the project to GitHub and import it in Vercel (framework preset: Vite).
-2. Environment variables: `VITE_APPWRITE_ENDPOINT`, `VITE_APPWRITE_PROJECT_ID`, `APPWRITE_ENDPOINT`, `APPWRITE_PROJECT_ID`, `APPWRITE_API_KEY` (the runtime key), optionally `VISITOR_SALT` (any long random string) and `VITE_SHORT_BASE` (e.g. `https://qrora.link`).
-3. Add your domain under Settings > Domains, then add it as a platform in Appwrite too.
-
-## Things to know before real users scan
-- **Vercel Hobby is for non-commercial use.** Move to Pro before this becomes a paid product.
-- **Appwrite Cloud free projects can pause after a period of inactivity.** A paused project means QR codes stop redirecting. Check current policy and plan to upgrade before handing out links to customers.
-- Every scan is one database write. Fine for starting; for very busy codes, aggregate into daily counters.
-- "Daily uniques" counts distinct visitor hashes per day. The hash rotates daily, so nobody is tracked across days.
-- Anyone logged in can create links to any URL. Before opening signups publicly, add abuse controls (rate limits, URL checks, a way to disable bad links), because short-link services get used for phishing.
-- Deleting a link leaves its old click rows behind (invisible to the dashboard). Clean up with a scheduled Appwrite function if it matters.
-- Not included yet: email verification, password reset, plans/limits, custom domains per user.
+- Email verification and password reset
+- Plans and usage limits
+- Custom domains per user
+- Abuse controls (rate limits, URL checks)
+- Daily scan counters for very busy codes
